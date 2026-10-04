@@ -4,6 +4,7 @@ import { useStore } from '../state/store';
 import { submitMessage, cancelCurrent } from '../services/conversation';
 import { ultron } from '../services/bridge';
 import type { TranscriptEntry } from '../types';
+import { useAssistantName } from '../state/useAssistantName';
 
 const WHO_LABEL: Record<string, string> = { you: 'OPERATOR', ultron: 'ULTRON', system: 'SYSTEM' };
 
@@ -43,6 +44,8 @@ function TeamTrace({ entry }: { entry: TranscriptEntry }) {
 }
 
 export function TranscriptPanel() {
+  const assistantName = useAssistantName();
+  const assistant = assistantName.toUpperCase();
   const transcript = useStore((s) => s.transcript);
   const clearTranscript = useStore((s) => s.clearTranscript);
   const coreState = useStore((s) => s.coreState);
@@ -87,7 +90,7 @@ export function TranscriptPanel() {
           <div className="transcript">
             {transcript.map((m) => (
               <div key={m.id} className={`msg msg--${m.who} ${m.error ? 'msg--error' : ''}`}>
-                <div className="msg__who">{WHO_LABEL[m.who] ?? m.who}</div>
+                <div className="msg__who">{m.who === 'ultron' ? assistant : WHO_LABEL[m.who] ?? m.who}</div>
                 <div className="msg__text">
                   {m.text}
                   {m.streaming && <span className="caret" />}
@@ -118,7 +121,7 @@ export function TranscriptPanel() {
         <input
           className="hud-input"
           value={draft}
-          placeholder={busy ? 'The team is working - Stop to interrupt' : 'Type a command for Ultron...'}
+          placeholder={busy ? 'The team is working - Stop to interrupt' : `Type a command for ${assistantName}...`}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
         />

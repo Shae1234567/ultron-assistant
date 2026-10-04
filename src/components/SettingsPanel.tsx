@@ -7,6 +7,8 @@ import { listVoices, primeVoices, speak, VOICE_DEFAULTS } from '../services/spee
 import { isWakeWordActive, type WakeWordStatus } from '../services/wakeWord';
 import { setWakeWord } from '../services/wakeWordControl';
 import { playClick } from '../services/sfx';
+import { PersonalizeSection } from './PersonalizeSection';
+import { cleanName } from '../../electron/persona';
 import { ProviderPicker } from './ProviderPicker';
 
 const NEWS_CATEGORIES = ['world', 'nation', 'business', 'technology', 'science', 'sports', 'health'];
@@ -223,7 +225,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       <div className="field">
         <span className="field__label">Workflow version</span>
         <div className="tag-row">
-          {([['v3', 'V3 - SOLVER'], ['v2', 'V2 - VERIFIED'], ['v1', 'V1 - BEFORE 28 SEP']] as const).map(([v, label]) => (
+          {([['v3', 'V3 - SOLVER'], ['v2', 'V2 - VERIFIED'], ['v1', 'V1 - BASIC']] as const).map(([v, label]) => (
             <span key={v} className={`chip ${draft.workflow === v ? 'chip--good' : 'chip--muted'}`} style={{ cursor: 'pointer' }} onClick={() => patch((d) => ({ ...d, workflow: v }))}>{label}</span>
           ))}
         </div>
@@ -231,7 +233,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           V3 adds the solver: a hard problem (multi-step maths, a trap question, a logic puzzle) is worked out by several independent
           programs, and Ultron answers with the result they agree on. V2 checks its work: maths comes from a code sandbox and worked steps
           are re-checked, research runs from several perspectives with dated sources and a citation check, plan steps have &quot;done when&quot;
-          checks, and memory records where each fact came from. V1 is the behaviour before 28 September, kept so you can switch back.
+          checks, and memory records where each fact came from. V1 is the original, simpler workflow - fastest, but it checks less.
         </div>
       </div>
       <div className="field">
@@ -254,6 +256,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         name="COMPOSIO_API_KEY" label="Composio API key" has={Boolean(hasKey?.COMPOSIO_API_KEY)} draft={keys.COMPOSIO_API_KEY ?? ''} setDraft={setKey('COMPOSIO_API_KEY')}
         hint={<>Connects Gmail, Calendar, Drive, Notion, Spotify, GitHub, Discord... Your Composio Connect key (ck_, from <span className="link-btn" onClick={() => void ultron.app.openExternal('https://dashboard.composio.dev')}>dashboard.composio.dev</span>) or a project key (ak_, from platform.composio.dev) both work. Then connect apps in the <span className="link-btn" onClick={() => setOverlay({ kind: 'apps' })}>Apps panel</span> (D2L sign-in is there too).</>}
       />
+
+      <PersonalizeSection draft={draft} patch={patch} />
 
       <div className="divider" />
       <div className="subhead">YOU</div>
@@ -284,11 +288,19 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <textarea className="hud-input" rows={2} style={{ resize: 'vertical' }} value={draft.profile.notes} onChange={(e) => patch((d) => ({ ...d, profile: { ...d.profile, notes: e.target.value } }))} />
         <div className="field__hint">The full profile lives in the Memory panel (and the vault), and Ultron keeps it current on its own.</div>
       </div>
+      <div className="field">
+        <span className="field__label">Age</span>
+        <div className="tag-row">
+          <span className={`chip ${draft.profile.under18 ? 'chip--good' : 'chip--muted'}`} style={{ cursor: 'pointer' }} onClick={() => patch((d) => ({ ...d, profile: { ...d.profile, under18: true } }))}>UNDER 18</span>
+          <span className={`chip ${!draft.profile.under18 ? 'chip--good' : 'chip--muted'}`} style={{ cursor: 'pointer' }} onClick={() => patch((d) => ({ ...d, profile: { ...d.profile, under18: false } }))}>18 OR OVER</span>
+        </div>
+        <div className="field__hint">Under 18: Ultron stays a tool, not a companion or therapist, and teaches and explains schoolwork instead of writing it for you to hand in.</div>
+      </div>
 
       <div className="divider" />
       <div className="subhead">VOICE</div>
       <div className="field">
-        <span className="field__label">Ultron&apos;s voice</span>
+        <span className="field__label">{cleanName(draft.persona.name)}&apos;s voice</span>
         <select className="hud-input" value={draft.voice.name} onChange={(e) => patch((d) => ({ ...d, voice: { ...d.voice, name: e.target.value } }))}>
           <option value="">Auto (deepest male English voice)</option>
           {voices.map((v) => <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>)}
@@ -300,15 +312,15 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       </div>
       <div className="field">
         <span className="field__label">Pitch: {draft.voice.pitch.toFixed(2)} (lower = deeper)</span>
-        <input type="range" min={0.1} max={1.4} step={0.05} value={draft.voice.pitch} style={{ width: '100%', accentColor: '#00d9ff' }}
+        <input type="range" min={0.1} max={1.4} step={0.05} value={draft.voice.pitch} style={{ width: '100%', accentColor: 'var(--cyan)' }}
           onChange={(e) => patch((d) => ({ ...d, voice: { ...d.voice, pitch: Number(e.target.value) } }))} />
       </div>
       <div className="field">
         <span className="field__label">Rate: {draft.voice.rate.toFixed(2)} (lower = slower)</span>
-        <input type="range" min={0.5} max={1.5} step={0.05} value={draft.voice.rate} style={{ width: '100%', accentColor: '#00d9ff' }}
+        <input type="range" min={0.5} max={1.5} step={0.05} value={draft.voice.rate} style={{ width: '100%', accentColor: 'var(--cyan)' }}
           onChange={(e) => patch((d) => ({ ...d, voice: { ...d.voice, rate: Number(e.target.value) } }))} />
         <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-          <button className="hud-btn hud-btn--active" onClick={() => speak('I am Ultron. Systems online, and every module is answering.', { voiceName: draft.voice.name, rate: draft.voice.rate, pitch: draft.voice.pitch })}>Test voice</button>
+          <button className="hud-btn hud-btn--active" onClick={() => speak(`I am ${cleanName(draft.persona.name)}. Systems online, and every module is answering.`, { voiceName: draft.voice.name, rate: draft.voice.rate, pitch: draft.voice.pitch })}>Test voice</button>
           <button className="hud-btn" onClick={() => patch((d) => ({ ...d, voice: { ...d.voice, ...VOICE_DEFAULTS } }))}>Reset</button>
         </div>
       </div>
@@ -317,7 +329,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <div className="tag-row">
           <span className={`chip ${draft.voice.speakReminders ? 'chip--good' : 'chip--muted'}`} style={{ cursor: 'pointer' }}
             onClick={() => patch((d) => ({ ...d, voice: { ...d.voice, speakReminders: !d.voice.speakReminders } }))}>
-            {draft.voice.speakReminders ? 'ON - ULTRON SAYS REMINDERS OUT LOUD' : 'OFF - NOTIFICATION ONLY'}
+            {draft.voice.speakReminders ? `ON - ${cleanName(draft.persona.name).toUpperCase()} SAYS REMINDERS OUT LOUD` : 'OFF - NOTIFICATION ONLY'}
           </span>
         </div>
       </div>
@@ -325,13 +337,13 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <span className="field__label">Wake word</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <button className={`hud-btn ${wakeStatus === 'listening' ? 'hud-btn--active' : ''}`} onClick={() => void toggleWakeWord()}>
-            {wakeStatus === 'listening' ? 'Listening for "Ultron" - ON' : 'Enable "Ultron" wake word'}
+            {wakeStatus === 'listening' ? `Listening for "${cleanName(settings?.persona?.name)}" - ON` : `Enable "${cleanName(settings?.persona?.name)}" wake word`}
           </button>
           {wakeStatus === 'unavailable' && <span className="chip chip--bad">UNAVAILABLE</span>}
         </div>
         {wakeError && <div className="mono" style={{ fontSize: 10, color: 'var(--red)', marginTop: 5 }}>{wakeError}</div>}
         <div className="field__hint">
-          Say &quot;Ultron&quot; and it brings the window forward and greets you. Runs local Whisper continuously, so it uses real CPU while on.
+          Say &quot;{cleanName(settings?.persona?.name)}&quot; (the name saved under Personalize) and it brings the window forward and greets you. Runs local Whisper continuously, so it uses real CPU while on.
         </div>
       </div>
 
@@ -357,7 +369,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       </div>
       <div className="field">
         <span className="field__label">Auto-refresh: every {draft.news.autoRefreshMinutes} minutes</span>
-        <input type="range" min={15} max={180} step={5} value={draft.news.autoRefreshMinutes} style={{ width: '100%', accentColor: '#00d9ff' }}
+        <input type="range" min={15} max={180} step={5} value={draft.news.autoRefreshMinutes} style={{ width: '100%', accentColor: 'var(--cyan)' }}
           onChange={(e) => patch((d) => ({ ...d, news: { ...d.news, autoRefreshMinutes: Number(e.target.value) } }))} />
         <div className="field__hint" style={{ color: perDay > draft.news.dailyCap * 0.8 ? 'var(--red)' : undefined }}>
           Projected usage: about {perDay} of {draft.news.dailyCap} requests/day.

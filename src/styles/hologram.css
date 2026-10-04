@@ -30,12 +30,12 @@
   background:
     repeating-linear-gradient(
       0deg,
-      rgba(0, 217, 255, 0.05) 0px,
-      rgba(0, 217, 255, 0.05) 1px,
+      rgba(var(--accent-rgb), 0.05) 0px,
+      rgba(var(--accent-rgb), 0.05) 1px,
       transparent 1px,
       transparent 3px
     ),
-    linear-gradient(180deg, rgba(0, 217, 255, 0.06) 0%, rgba(0, 0, 0, 0) 46%),
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.06) 0%, rgba(0, 0, 0, 0) 46%),
     var(--panel);
   border: 1px solid var(--cyan-35);
   animation: holoFlicker 5s ease-in-out infinite;
@@ -104,9 +104,9 @@
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(0, 217, 255, 0.07) 46%,
-    rgba(0, 217, 255, 0.16) 50%,
-    rgba(0, 217, 255, 0.07) 54%,
+    rgba(var(--accent-rgb), 0.07) 46%,
+    rgba(var(--accent-rgb), 0.16) 50%,
+    rgba(var(--accent-rgb), 0.07) 54%,
     transparent 100%
   );
   height: 60%;
@@ -140,13 +140,13 @@
   position: absolute;
   inset: -20% -10%;
   background-image:
-    radial-gradient(1.5px 1.5px at 12% 22%, rgba(0, 217, 255, 0.55), transparent 100%),
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(var(--accent-rgb), 0.55), transparent 100%),
     radial-gradient(1px 1px at 28% 68%, rgba(234, 247, 255, 0.4), transparent 100%),
-    radial-gradient(1.5px 1.5px at 46% 38%, rgba(0, 217, 255, 0.4), transparent 100%),
-    radial-gradient(1px 1px at 61% 82%, rgba(0, 217, 255, 0.5), transparent 100%),
+    radial-gradient(1.5px 1.5px at 46% 38%, rgba(var(--accent-rgb), 0.4), transparent 100%),
+    radial-gradient(1px 1px at 61% 82%, rgba(var(--accent-rgb), 0.5), transparent 100%),
     radial-gradient(1.5px 1.5px at 77% 15%, rgba(234, 247, 255, 0.35), transparent 100%),
-    radial-gradient(1px 1px at 89% 54%, rgba(0, 217, 255, 0.45), transparent 100%),
-    radial-gradient(1.5px 1.5px at 35% 92%, rgba(0, 217, 255, 0.3), transparent 100%),
+    radial-gradient(1px 1px at 89% 54%, rgba(var(--accent-rgb), 0.45), transparent 100%),
+    radial-gradient(1.5px 1.5px at 35% 92%, rgba(var(--accent-rgb), 0.3), transparent 100%),
     radial-gradient(1px 1px at 95% 90%, rgba(234, 247, 255, 0.3), transparent 100%);
   animation: holoParticleDrift 22s linear infinite;
   opacity: 0.8;
@@ -298,7 +298,7 @@
 .browser-loadbar {
   height: 2px;
   margin: 8px 0 2px;
-  background: var(--cyan-12, rgba(0, 217, 255, 0.12));
+  background: var(--cyan-12, rgba(var(--accent-rgb), 0.12));
   overflow: hidden;
   position: relative;
 }
@@ -330,7 +330,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  border: 2px solid var(--cyan-20, rgba(0, 217, 255, 0.2));
+  border: 2px solid var(--cyan-20, rgba(var(--accent-rgb), 0.2));
   border-top-color: var(--cyan);
   border-right-color: var(--cyan);
   animation: browserScanSpin 0.9s linear infinite;
@@ -340,7 +340,7 @@
   font-size: 10px;
   letter-spacing: 0.22em;
   color: var(--cyan);
-  text-shadow: 0 0 8px var(--cyan-55, rgba(0, 217, 255, 0.55));
+  text-shadow: 0 0 8px var(--cyan-55, rgba(var(--accent-rgb), 0.55));
 }
 @keyframes browserScanSpin {
   to { transform: rotate(360deg); }

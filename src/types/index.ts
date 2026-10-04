@@ -1,3 +1,7 @@
+import type { PersonaStyle, ThemePreset } from '../../electron/persona';
+
+export type { PersonaStyle, ThemePreset };
+
 export type Region =
   | 'NORTH AMERICA' | 'EUROPE' | 'MIDDLE EAST' | 'ASIA-PACIFIC'
   | 'AFRICA' | 'LATIN AMERICA' | 'GLOBAL';
@@ -105,6 +109,8 @@ export interface Settings {
   research: { depth: 'quick' | 'standard' | 'deep' };
   limits: { maxCalls: number; maxTokens: number; minutes: number };
   addons: { hindsight: boolean; askBrowserAgent: boolean };
+  persona: { name: string; style: PersonaStyle; custom: string };
+  theme: { preset: ThemePreset; primary: string; secondary: string };
   folders: IndexedFolder[];
 }
 

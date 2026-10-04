@@ -195,8 +195,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   onMouseLeave={() => setHoveredIndex((h) => (h === i ? null : h))}
                   onClick={() => { setSelectedIndex(i); runSelected(); }}
                   style={{
-                    padding: '8px 14px', gap: 10, borderBottom: '1px solid rgba(0,217,255,0.07)', cursor: 'pointer',
-                    background: active ? 'var(--cyan-12)' : hovered ? 'rgba(0,217,255,0.06)' : 'transparent',
+                    padding: '8px 14px', gap: 10, borderBottom: '1px solid rgba(var(--accent-rgb), 0.07)', cursor: 'pointer',
+                    background: active ? 'var(--cyan-12)' : hovered ? 'rgba(var(--accent-rgb), 0.06)' : 'transparent',
                     borderLeft: active ? '2px solid var(--cyan)' : '2px solid transparent',
                   }}
                 >

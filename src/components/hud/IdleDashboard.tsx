@@ -23,7 +23,7 @@ function Tile({ label, value, tone, style, title }: {
         flexDirection: 'column',
         justifyContent: 'center',
         gap: 4,
-        border: '1px solid var(--cyan-20, rgba(0,217,255,0.2))',
+        border: '1px solid var(--cyan-20, rgba(var(--accent-rgb), 0.2))',
         background: 'rgba(6,16,22,0.55)',
         backdropFilter: 'blur(2px)',
         boxSizing: 'border-box',

@@ -3,12 +3,14 @@ import { useStore } from '../state/store';
 import { ultron } from '../services/bridge';
 import { clockTime } from '../services/format';
 import type { AgentId, AgentInfo, BrowserFrame } from '../types';
+import { useAssistantName } from '../state/useAssistantName';
 
 const STATUS_LABEL = { idle: 'STANDBY', working: 'WORKING', waiting: 'NEEDS YOU', done: 'DONE', error: 'FAILED' } as const;
 const HELPER_LABEL = { working: 'on it', done: 'done', failed: 'failed' } as const;
 
 function colorOf(info: AgentInfo[], id: AgentId): string {
-  return info.find((a) => a.id === id)?.color ?? '#00d9ff';
+  if (id === 'ultron') return 'var(--cyan)';
+  return info.find((a) => a.id === id)?.color ?? 'var(--cyan)';
 }
 
 function hostOf(url: string): string {
@@ -87,7 +89,8 @@ function LiveBrowsers({ info }: { info: AgentInfo[] }) {
 }
 
 export function TeamPanel() {
-  const info = useStore((s) => s.agentsInfo);
+  const assistant = useAssistantName();
+  const info = useStore((s) => s.agentsInfo).map((a) => (a.id === 'ultron' ? { ...a, name: assistant, color: 'var(--cyan)' } : a));
   const team = useStore((s) => s.team);
   const settings = useStore((s) => s.settings);
   const setSettings = useStore((s) => s.setSettings);

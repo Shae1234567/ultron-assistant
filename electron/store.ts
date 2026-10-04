@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
 import { schoolUrl } from './schoolUrl';
+import { DEFAULT_NAME, THEME_PRESETS, cleanCustom, cleanHex, cleanName, cleanPreset, cleanStyle, type PersonaStyle, type ThemePreset } from './persona';
 
 export interface IndexedFolder {
   path: string;
@@ -104,6 +105,19 @@ export interface Settings {
     /** Ask before each browser-agent run. Off: it runs sandboxed (logged out, one site, no downloads) without asking. */
     askBrowserAgent: boolean;
   };
+  /** The assistant's name and how it talks (persona.ts). The app itself stays "Ultron". */
+  persona: {
+    name: string;
+    style: PersonaStyle;
+    /** The operator's own description, used when style is 'custom'. */
+    custom: string;
+  };
+  /** The HUD's two accent colours. */
+  theme: {
+    preset: ThemePreset;
+    primary: string;
+    secondary: string;
+  };
   folders: IndexedFolder[];
 }
 
@@ -149,6 +163,8 @@ const DEFAULTS: Settings = {
   research: { depth: 'standard' },
   limits: { maxCalls: 60, maxTokens: 600_000, minutes: 10 },
   addons: { hindsight: true, askBrowserAgent: false },
+  persona: { name: DEFAULT_NAME, style: 'ultron', custom: '' },
+  theme: { preset: 'cyan', primary: THEME_PRESETS.cyan.primary, secondary: THEME_PRESETS.cyan.secondary },
   folders: [],
 };
 
@@ -212,6 +228,12 @@ function normalize(raw: Partial<Settings> & { brain?: string }): Settings {
       minutes: clampInt(s.limits?.minutes, 2, 60, DEFAULTS.limits.minutes),
     },
     addons: { hindsight: s.addons?.hindsight !== false, askBrowserAgent: s.addons?.askBrowserAgent === true },
+    persona: { name: cleanName(s.persona?.name), style: cleanStyle(s.persona?.style), custom: cleanCustom(s.persona?.custom) },
+    theme: {
+      preset: cleanPreset(s.theme?.preset),
+      primary: cleanHex(s.theme?.primary, DEFAULTS.theme.primary),
+      secondary: cleanHex(s.theme?.secondary, DEFAULTS.theme.secondary),
+    },
     folders: Array.isArray(s.folders) ? s.folders : [],
   };
   // However the school's address was typed ("myschool.brightspace.com", http, a whole copied link) - not dropped.
@@ -255,6 +277,8 @@ export function saveSettings(patch: Partial<Settings>): Settings {
     research: { ...current.research, ...patch.research },
     limits: { ...current.limits, ...patch.limits },
     addons: { ...current.addons, ...patch.addons },
+    persona: { ...current.persona, ...patch.persona },
+    theme: { ...current.theme, ...patch.theme },
   });
   writeJson('settings.json', next);
   return next;

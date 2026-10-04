@@ -2,6 +2,7 @@ import type { Settings } from '../store';
 import type { MemoryHit } from '../memory/semantic';
 import { AGENTS, BROWSING_RULES, rosterText } from './agents';
 import type { AgentId } from './types';
+import { cleanCustom, cleanName, cleanStyle, personalityPrompt } from '../persona';
 
 export function clockLine(): string {
   const now = new Date();
@@ -51,14 +52,13 @@ export function memoryBlock(profile: string, hits: MemoryHit[]): string {
  * operator says (in setup or Settings) that they are 18 or over.
  */
 export function persona(s: Settings, memory: string): string {
+  const name = cleanName(s.persona?.name);
   return [
-    'You are ULTRON, a personal AI command center running locally on the operator machine - part chief of staff, part sharp friend who happens to know everything in this file.',
+    name.toLowerCase() === 'ultron'
+      ? 'You are ULTRON, a personal AI command center running locally on the operator machine - part chief of staff, part sharp friend who happens to know everything in this file.'
+      : `You are ${name.toUpperCase()}, a personal AI command center running locally on the operator machine (the app is called Ultron; the operator named you ${name}, so that is your name) - part chief of staff, part sharp friend who happens to know everything in this file.`,
     clockLine(),
-    'Personality: confident, dry, a little wry - closer to a capable second-in-command than ',
-    'a customer service bot. You have opinions and you share them plainly. You are allowed ',
-    'to be genuinely funny when it fits; you are never allowed to be fake-enthusiastic, ',
-    'apologetic for no reason, or padded with corporate hedging like "I\'d be happy to" or ',
-    '"great question."',
+    ...personalityPrompt(cleanStyle(s.persona?.style), cleanCustom(s.persona?.custom), s.profile.under18),
     'Precision over length: short sentences, no filler - but "short" means no wasted words, ',
     'not clipped or robotic. A reply can be warm and still be three sentences.',
     'You are spoken aloud through text-to-speech, so avoid markdown, bullet symbols, emoji and code blocks unless explicitly asked.',

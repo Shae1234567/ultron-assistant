@@ -4,13 +4,14 @@ import { getLevel, micActive } from '../services/audio';
 import { isRenderActive } from '../services/visibility';
 import { OrbRings } from './hud/OrbRings';
 import { ParticleField } from './hud/ParticleField';
+import { useAssistantName } from '../state/useAssistantName';
 
 interface Props {
   state: CoreState;
 }
 
 const GLYPH: Record<CoreState, string> = {
-  idle: 'ULTRON',
+  idle: '', // the assistant's name
   listening: 'LISTENING',
   thinking: 'PROCESSING',
   speaking: 'RESPONDING',
@@ -23,6 +24,7 @@ const GLYPH: Record<CoreState, string> = {
  * without pushing 60 state updates a second through React.
  */
 export function CoreOrb({ state }: Props) {
+  const name = useAssistantName().toUpperCase();
   const coreRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
@@ -80,7 +82,7 @@ export function CoreOrb({ state }: Props) {
       <div className="orb__core-ring" ref={ringRef} />
       <div className="orb__core" ref={coreRef} />
       <div className="orb__center-text">
-        <div className="glyph">{GLYPH[state]}</div>
+        <div className="glyph" style={state === 'idle' && name.length > 9 ? { fontSize: 10, letterSpacing: '0.16em' } : undefined}>{GLYPH[state] || name}</div>
       </div>
     </div>
   );

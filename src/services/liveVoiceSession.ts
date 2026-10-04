@@ -1,5 +1,6 @@
 import { startLiveVoice, isLiveVoiceSupported, type LiveVoiceHandle } from './liveVoice';
 import { ultron } from './bridge';
+import { useStore } from '../state/store';
 
 /**
  * Wires liveVoice.ts's Gemini Live session to an actual microphone and
@@ -155,7 +156,7 @@ export async function startLiveVoiceSession(opts: LiveVoiceStartOptions = {}): P
       },
       {
         model: live.model ?? undefined,
-        systemInstruction: live.system ?? 'You are ULTRON. You are in a real-time spoken voice conversation - keep replies short and natural.',
+        systemInstruction: live.system ?? `You are ${(useStore.getState().settings?.persona?.name ?? 'Ultron').toUpperCase()}. You are in a real-time spoken voice conversation - keep replies short and natural.`,
       },
     );
 

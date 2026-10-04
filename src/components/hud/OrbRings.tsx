@@ -62,8 +62,8 @@ export function OrbRings({ state }: Props) {
       <defs>
         <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#eaf7ff" stopOpacity="0.95" />
-          <stop offset="55%" stopColor="#00d9ff" stopOpacity="0.75" />
-          <stop offset="100%" stopColor="#00d9ff" stopOpacity="0.12" />
+          <stop offset="55%" stopColor="var(--cyan)" stopOpacity="0.75" />
+          <stop offset="100%" stopColor="var(--cyan)" stopOpacity="0.12" />
         </linearGradient>
         <filter id="orbGlow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2.4" result="b" />
@@ -121,7 +121,7 @@ export function OrbRings({ state }: Props) {
               key={n.key}
               cx={n.x} cy={n.y} r={3.4}
               strokeWidth={1.1}
-              fill="rgba(0,217,255,0.18)"
+              fill="rgba(var(--accent-rgb), 0.18)"
               opacity={0.9}
               style={{
                 animation: `pulse-soft ${2.2 + (i % 4) * 0.35}s ease-in-out ${(i % 7) * 0.18}s infinite`,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../state/store';
 import { ultron } from '../services/bridge';
 import { GlitchText } from './hud/GlitchText';
+import { nameSpacing, useAssistantName } from '../state/useAssistantName';
 
 function Clock() {
   const [now, setNow] = useState(() => new Date());
@@ -26,6 +27,7 @@ function Clock() {
 }
 
 export function TopBar() {
+  const name = useAssistantName();
   const brain = useStore((s) => s.brain);
   const apps = useStore((s) => s.apps);
   const d2l = useStore((s) => s.d2l);
@@ -54,7 +56,7 @@ export function TopBar() {
     <div className="topbar">
       <div className="topbar__drag">
         <div>
-          <div className="brand"><GlitchText>ULTRON</GlitchText></div>
+          <div className="brand" style={{ letterSpacing: nameSpacing(name, '0.42em', '0.2em') }}><GlitchText>{name.toUpperCase()}</GlitchText></div>
           <div className="brand__sub">COMMAND CENTER{version ? ` v${version}` : ''}</div>
         </div>
 

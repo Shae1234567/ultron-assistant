@@ -111,6 +111,12 @@ export function FirstRunSetup({ onClose }: { onClose: () => void }) {
         before it sends, posts or deletes anything.
       </div>
       <button className="hud-btn" onClick={() => void finish('apps')} disabled={saving}>Finish and open the Apps panel</button>
+
+      <div className="divider" />
+      <div className="field__hint">
+        Make it yours later in Settings - PERSONALIZE: give it another name (which also becomes the wake word), pick how it talks
+        (personal assistant, kind, blunt and sarcastic, hype coach... or describe your own), and choose its colours.
+      </div>
     </Overlay>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CoreState } from '../../types';
 import { isRenderActive } from '../../services/visibility';
+import { accentRgb, onThemeChange } from '../../services/theme';
 
 interface Particle {
   x: number; y: number; vx: number; vy: number;
@@ -51,7 +52,8 @@ export function ParticleField({ state }: Props) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const cyanSprite = makeGlowSprite('0,217,255');
+    let cyanSprite = makeGlowSprite(accentRgb().replace(/s/g, ''));
+    const offTheme = onThemeChange(() => { cyanSprite = makeGlowSprite(accentRgb().replace(/s/g, '')); });
     const whiteSprite = makeGlowSprite('234,247,255');
 
     const dpr = window.devicePixelRatio || 1;
@@ -139,7 +141,7 @@ export function ParticleField({ state }: Props) {
     };
 
     raf.current = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf.current); ro.disconnect(); };
+    return () => { cancelAnimationFrame(raf.current); ro.disconnect(); offTheme(); };
   }, []);
 
   return <canvas ref={ref} className="orb__layer" style={{ zIndex: 2 }} />;

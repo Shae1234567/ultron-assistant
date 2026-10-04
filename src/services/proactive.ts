@@ -32,7 +32,7 @@ function sayProactively(text: string): void {
   if (!trimmed) return;
   useStore.getState().pushEntry({ who: 'ultron', text: trimmed });
   speakAsUltron(trimmed);
-  void ultron.notify.show('Ultron', trimmed).catch(() => {});
+  void ultron.notify.show(useStore.getState().settings?.persona?.name ?? 'Ultron', trimmed).catch(() => {});
 }
 
 function waitForBrain(timeoutMs: number): Promise<boolean> {

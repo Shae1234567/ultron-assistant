@@ -106,7 +106,7 @@ export function ClipboardPanel({ text, onClose }: { text: string; onClose: () =>
         style={{
           fontSize: 12,
           color: 'var(--dim)',
-          background: 'rgba(0, 217, 255, 0.06)',
+          background: 'rgba(var(--accent-rgb), 0.06)',
           border: '1px solid var(--cyan-20)',
           padding: '6px 8px',
           marginBottom: 10,
@@ -137,7 +137,7 @@ export function ClipboardPanel({ text, onClose }: { text: string; onClose: () =>
                   padding: '6px 4px',
                   fontSize: 12,
                   letterSpacing: '0.04em',
-                  background: 'rgba(0, 217, 255, 0.04)',
+                  background: 'rgba(var(--accent-rgb), 0.04)',
                   opacity: loading ? 0.5 : 1,
                   cursor: loading ? 'default' : 'pointer',
                 }}
@@ -189,7 +189,7 @@ export function ClipboardPanel({ text, onClose }: { text: string; onClose: () =>
                   color: 'var(--cyan)',
                   padding: '6px 4px',
                   fontSize: 12,
-                  background: 'rgba(0, 217, 255, 0.04)',
+                  background: 'rgba(var(--accent-rgb), 0.04)',
                 }}
               >
                 {copied ? 'Copied' : 'Copy result'}

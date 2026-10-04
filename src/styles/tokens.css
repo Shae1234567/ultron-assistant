@@ -1,6 +1,8 @@
 ﻿/* ── ULTRON design tokens ──────────────────────────────────────────────
-   One palette, strictly enforced: deep navy ground, cyan signal, white
-   highlight. Red and green appear only for status. Nothing else.        */
+   One palette, strictly enforced: deep navy ground, an accent signal
+   (cyan unless the operator picks other colours in Settings - see
+   src/services/theme.ts), white highlight. Red and green appear only for
+   status. Every accent derives from the three --accent*-rgb channels.   */
 
 :root {
   /* Ground */
@@ -11,13 +13,17 @@
   --panel-solid: #0b1524;
 
   /* Signal */
-  --cyan: #00d9ff;
-  --cyan-soft: #4fc3f7;
-  --cyan-deep: #0891b2;
-  --cyan-12: rgba(0, 217, 255, 0.12);
-  --cyan-20: rgba(0, 217, 255, 0.2);
-  --cyan-35: rgba(0, 217, 255, 0.35);
-  --cyan-55: rgba(0, 217, 255, 0.55);
+  --accent-rgb: 0, 217, 255;   /* main colour */
+  --accent2-rgb: 79, 195, 247; /* second colour of the gradient */
+  --accent3-rgb: 8, 145, 178;  /* a darker main colour */
+  --cyan: rgb(var(--accent-rgb));
+  --cyan-soft: rgb(var(--accent2-rgb));
+  --cyan-deep: rgb(var(--accent3-rgb));
+  --cyan-12: rgba(var(--accent-rgb), 0.12);
+  --cyan-20: rgba(var(--accent-rgb), 0.2);
+  --cyan-35: rgba(var(--accent-rgb), 0.35);
+  --cyan-55: rgba(var(--accent-rgb), 0.55);
+  --gradient: linear-gradient(90deg, var(--cyan), var(--cyan-soft));
   --white: #eaf7ff;
   --dim: #6b8ba4;
   --dimmer: #3d5568;
@@ -63,7 +69,7 @@ body {
 ::selection { background: var(--cyan-35); color: var(--white); }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(0, 217, 255, 0.04); }
+::-webkit-scrollbar-track { background: rgba(var(--accent-rgb), 0.04); }
 ::-webkit-scrollbar-thumb {
   background: var(--cyan-35);
   border-radius: 0;

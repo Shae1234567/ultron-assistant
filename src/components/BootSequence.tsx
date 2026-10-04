@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
 import { GlitchText } from './hud/GlitchText';
+import { nameSpacing, useAssistantName } from '../state/useAssistantName';
 import { BootLog } from './BootLog';
 import { playBootChime } from '../services/sfx';
 
@@ -24,6 +25,7 @@ const MAX_MS = 5000;
  * is a decorative fake progress bar.
  */
 export function BootSequence() {
+  const name = useAssistantName();
   const booting = useStore((s) => s.booting);
   const bootChecks = useStore((s) => s.bootChecks);
   const finishBoot = useStore((s) => s.finishBoot);
@@ -64,7 +66,7 @@ export function BootSequence() {
           <defs>
             <linearGradient id="bootRing" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#eaf7ff" />
-              <stop offset="55%" stopColor="#00d9ff" />
+              <stop offset="55%" stopColor="var(--cyan)" />
               <stop offset="100%" stopColor="#0891b2" />
             </linearGradient>
             <radialGradient id="bootCore" cx="42%" cy="38%" r="60%">
@@ -89,7 +91,7 @@ export function BootSequence() {
         </svg>
       </div>
 
-      <div className="boot__wordmark"><GlitchText>ULTRON</GlitchText></div>
+      <div className="boot__wordmark" style={{ letterSpacing: nameSpacing(name, '0.5em', '0.22em') }}><GlitchText>{name.toUpperCase()}</GlitchText></div>
       <div className="boot__subtitle">COMMAND CENTER — INITIALIZING</div>
 
       <div className="boot__checks">

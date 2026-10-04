@@ -24,8 +24,8 @@
   --agent: var(--cyan);
   position: relative;
   padding: 8px 9px 8px 10px;
-  border: 1px solid rgba(0, 217, 255, 0.16);
-  background: rgba(0, 217, 255, 0.035);
+  border: 1px solid rgba(var(--accent-rgb), 0.16);
+  background: rgba(var(--accent-rgb), 0.035);
   clip-path: polygon(0 7px, 7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
   min-height: 62px;
   display: flex;
@@ -144,9 +144,9 @@
   gap: 9px;
   align-items: start;
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(0, 217, 255, 0.07);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.07);
 }
-.task-row:hover { background: rgba(0, 217, 255, 0.04); }
+.task-row:hover { background: rgba(var(--accent-rgb), 0.04); }
 .task-row__check {
   width: 14px; height: 14px; margin-top: 2px;
   border: 1px solid var(--cyan-55);
@@ -208,7 +208,7 @@
   font-size: 11.5px;
   line-height: 1.5;
   color: #cfe7f3;
-  background: rgba(0, 217, 255, 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
   border: 1px solid var(--cyan-20);
 }
 .approval__actions { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 18px 16px; flex-wrap: wrap; }
@@ -228,7 +228,7 @@
 .stat {
   padding: 8px 10px;
   border: 1px solid var(--cyan-20);
-  background: rgba(0, 217, 255, 0.04);
+  background: rgba(var(--accent-rgb), 0.04);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -236,8 +236,8 @@
 .stat__value { font-family: var(--font-mono); font-size: 18px; color: var(--white); }
 .stat__label { font-family: var(--font-display); font-size: 8px; letter-spacing: 0.16em; color: var(--dim); }
 
-.memory-hit { padding: 8px 10px; border-bottom: 1px solid rgba(0, 217, 255, 0.08); cursor: pointer; }
-.memory-hit:hover { background: rgba(0, 217, 255, 0.05); }
+.memory-hit { padding: 8px 10px; border-bottom: 1px solid rgba(var(--accent-rgb), 0.08); cursor: pointer; }
+.memory-hit:hover { background: rgba(var(--accent-rgb), 0.05); }
 .memory-hit__title { font-family: var(--font-mono); font-size: 10.5px; color: var(--cyan); }
 .memory-hit__text { font-size: 12px; color: #c6dde9; margin-top: 3px; line-height: 1.4; }
 
@@ -290,7 +290,7 @@
   opacity: 0.4;
 }
 .helper-chip--working::before { opacity: 1; box-shadow: 0 0 6px var(--agent); animation: pulse-soft 1s ease-in-out infinite; }
-.helper-chip--done { color: var(--dim); border-color: rgba(0, 217, 255, 0.14); }
+.helper-chip--done { color: var(--dim); border-color: rgba(var(--accent-rgb), 0.14); }
 .helper-chip--failed { color: var(--red); border-color: rgba(255, 59, 78, 0.4); }
 .helper-chip--failed::before { background: var(--red); }
 

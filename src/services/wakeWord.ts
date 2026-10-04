@@ -1,9 +1,12 @@
 import { getStream, startMic, stopMic } from './audio';
 import { startRecording, stopRecording } from './recorder';
 import { ensureModel, transcribe } from './stt';
+import { useStore } from '../state/store';
+import { wakePattern } from '../../electron/persona';
 
 /**
- * Always-on wake-phrase detection ("Ultron" / "hey Ultron").
+ * Always-on wake-phrase detection ("Ultron" / "hey Ultron" - or whatever
+ * name the operator gave the assistant in Settings -> Personalize).
  *
  * Deliberately dumb: there is no real wake-word model here (Whisper is a
  * full transcriber, not a lightweight keyword spotter), so this runs the same
@@ -13,8 +16,6 @@ import { ensureModel, transcribe } from './stt';
  */
 
 const WINDOW_MS = 3000;
-// Whisper's usual spellings of "Ultron" when it mishears it.
-const WAKE_RE = /\b(ult?ron|altron|all[\s-]?tron|ultra[\s-]?on)\b/i;
 
 export type WakeWordStatus = 'off' | 'listening' | 'unavailable';
 
@@ -70,7 +71,9 @@ async function runLoop(onWake: () => void, onStatus?: (s: WakeWordStatus) => voi
       const audio = await stopRecording();
       if (audio) {
         const text = (await transcribe(audio)).trim();
-        if (WAKE_RE.test(text)) onWake();
+        // The current name every window, so a rename in Settings works without a restart
+        // (wakePattern also knows Whisper's usual mishearings of "Ultron").
+        if (wakePattern(useStore.getState().settings?.persona?.name ?? 'Ultron').test(text)) onWake();
       }
     } catch (e) {
       // One bad window (transient Whisper error) should not kill the whole

@@ -24,7 +24,7 @@ export function ArcMeter({
       <svg width={size} height={size} style={{ transform: `rotate(${90 + gapDeg / 2}deg)` }}>
         <circle
           cx={c} cy={c} r={r} fill="none"
-          stroke="rgba(0,217,255,0.14)" strokeWidth={stroke}
+          stroke="rgba(var(--accent-rgb), 0.14)" strokeWidth={stroke}
           strokeDasharray={`${arcLen} ${circumference}`} strokeLinecap="butt"
         />
         <circle
@@ -43,7 +43,7 @@ export function ArcMeter({
               key={i}
               x1={c + Math.cos(a) * inner} y1={c + Math.sin(a) * inner}
               x2={c + Math.cos(a) * outer} y2={c + Math.sin(a) * outer}
-              stroke={i / 24 <= clamped ? color : 'rgba(0,217,255,0.18)'}
+              stroke={i / 24 <= clamped ? color : 'rgba(var(--accent-rgb), 0.18)'}
               strokeWidth={1}
             />
           );

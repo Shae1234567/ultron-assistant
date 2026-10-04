@@ -10,9 +10,11 @@ import { B, N, S, bool, clip, num, obj, str, type AgentTool } from './types';
 /**
  * Hephaestus's hands on the operator's machine. Reach: the user folder, any
  * folder added in the Files tab, and the vault. Credential stores and app
- * data are off-limits even inside those. Anything destructive (overwrite,
- * move, rename, delete, run a command) waits for an explicit approval, and
- * deletes go to the Recycle Bin, never straight to oblivion.
+ * data are off-limits even inside those, and Windows and Program Files are
+ * never changed (a folder added in the Files tab could contain them).
+ * Anything destructive (overwrite, move, rename, delete, run a command) waits
+ * for an explicit approval; an overwritten file is first copied to "Ultron
+ * Backups", and deletes go to the Recycle Bin, never straight to oblivion.
  */
 
 const DENY_DIRS = new Set(['appdata', '.ssh', '.gnupg', '.aws', '.azure', '.kube', '.docker', '.config', '.vscode', '.npm', '.cache', 'node_modules', '$recycle.bin']);
@@ -29,6 +31,45 @@ function within(child: string, parent: string): boolean {
   const c = child.toLowerCase();
   const p = parent.toLowerCase();
   return c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep);
+}
+
+const env = (name: string, fallback: string) => process.env[name] || fallback;
+
+/** Windows and installed programs: never changed by Ultron. */
+function systemPlaces(): string[] {
+  return [env('SystemRoot', 'C:\\Windows'), env('ProgramFiles', 'C:\\Program Files'), env('ProgramFiles(x86)', 'C:\\Program Files (x86)'), env('ProgramData', 'C:\\ProgramData')]
+    .map((p) => path.resolve(p));
+}
+
+/** Resolves a path Ultron is about to change: as resolveSafe, and never inside Windows or Program Files. */
+export function resolveWritable(input: string): string {
+  const full = resolveSafe(input);
+  if (systemPlaces().some((r) => within(full, r))) throw new Error('Windows, Program Files and ProgramData are read-only for Ultron - changing them can break the PC.');
+  if (/^[a-z]:\\?$/i.test(full)) throw new Error('Refusing to change a whole drive.');
+  return full;
+}
+
+export function backupRoot(): string {
+  return path.join(env('LOCALAPPDATA', path.join(os.homedir(), 'AppData', 'Local')), 'Ultron Backups');
+}
+
+/** Copies a file before Ultron overwrites or appends to it (kept 30 days). Undefined when the copy failed. */
+function backupFile(file: string): string | undefined {
+  try {
+    const root = backupRoot();
+    const now = new Date();
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const dir = path.join(root, day);
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = uniqueTarget(path.join(dir, `${now.toTimeString().slice(0, 8).replace(/:/g, '')} ${path.basename(file)}`));
+    fs.copyFileSync(file, dest);
+    for (const d of fs.readdirSync(root)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Date.now() - Date.parse(d) > 30 * 86_400_000) fs.rmSync(path.join(root, d), { recursive: true, force: true });
+    }
+    return dest;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Resolves a user-supplied path and refuses anything outside Ultron's reach. */
@@ -209,7 +250,7 @@ export const fsTools: AgentTool[] = [
     }, ['path', 'content']),
     label: (a) => `write ${path.basename(str(a, 'path'))}`,
     run: async (args, ctx) => {
-      const file = resolveSafe(str(args, 'path'));
+      const file = resolveWritable(str(args, 'path'));
       if (EXEC_EXT.test(file)) return { error: 'Refusing to write an executable/script file type.' };
       const mode = str(args, 'mode', 'create');
       const content = str(args, 'content');
@@ -220,10 +261,11 @@ export const fsTools: AgentTool[] = [
         const ok = await ctx.approve(exists ? 'modify-file' : 'create-file', `${verb} ${path.basename(file)}?`, `${file}\n\n${content.slice(0, 600)}${content.length > 600 ? '...' : ''}`);
         if (!ok) return { error: 'The operator declined.' };
       }
+      const backup = exists && !insideVault(file) ? backupFile(file) : undefined;
       fs.mkdirSync(path.dirname(file), { recursive: true });
       if (mode === 'append') fs.appendFileSync(file, content, 'utf8');
       else fs.writeFileSync(file, content, 'utf8');
-      return { ok: true, path: file, bytes: Buffer.byteLength(content) };
+      return { ok: true, path: file, bytes: Buffer.byteLength(content), backup_of_old_version: backup };
     },
   },
   {
@@ -233,7 +275,7 @@ export const fsTools: AgentTool[] = [
     parameters: obj({ path: S('Folder path') }, ['path']),
     label: (a) => `mkdir ${str(a, 'path')}`,
     run: async (args, ctx) => {
-      const dir = resolveSafe(str(args, 'path'));
+      const dir = resolveWritable(str(args, 'path'));
       if (fs.existsSync(dir)) return { ok: true, path: dir, note: 'Already existed.' };
       if (!insideVault(dir) && !(await ctx.approve('create-file', `Create folder ${path.basename(dir)}?`, dir))) return { error: 'The operator declined.' };
       fs.mkdirSync(dir, { recursive: true });
@@ -247,8 +289,8 @@ export const fsTools: AgentTool[] = [
     parameters: obj({ from: S('Source path'), to: S('Destination path or folder') }, ['from', 'to']),
     label: (a) => `move ${path.basename(str(a, 'from'))} -> ${str(a, 'to')}`,
     run: async (args, ctx) => {
-      const from = resolveSafe(str(args, 'from'));
-      let to = resolveSafe(str(args, 'to'));
+      const from = resolveWritable(str(args, 'from'));
+      let to = resolveWritable(str(args, 'to'));
       if (!fs.existsSync(from)) return { error: `${from} does not exist.` };
       if (fs.existsSync(to) && fs.statSync(to).isDirectory()) to = path.join(to, path.basename(from));
       if (fs.existsSync(to)) return { error: `${to} already exists - pick another name.` };
@@ -267,7 +309,7 @@ export const fsTools: AgentTool[] = [
     label: (a) => `copy ${path.basename(str(a, 'from'))}`,
     run: async (args, ctx) => {
       const from = resolveSafe(str(args, 'from'));
-      let to = resolveSafe(str(args, 'to'));
+      let to = resolveWritable(str(args, 'to'));
       if (!fs.existsSync(from)) return { error: `${from} does not exist.` };
       if (fs.existsSync(to) && fs.statSync(to).isDirectory()) to = path.join(to, path.basename(from));
       to = uniqueTarget(to);
@@ -284,7 +326,7 @@ export const fsTools: AgentTool[] = [
     parameters: obj({ path: S('Path to delete') }, ['path']),
     label: (a) => `recycle ${path.basename(str(a, 'path'))}`,
     run: async (args, ctx) => {
-      const target = resolveSafe(str(args, 'path'));
+      const target = resolveWritable(str(args, 'path'));
       if (!fs.existsSync(target)) return { error: `${target} does not exist.` };
       if (roots().some((r) => r.toLowerCase() === target.toLowerCase())) return { error: 'Refusing to delete a whole root folder.' };
       const ok = await ctx.approve('delete', `Send ${path.basename(target)} to the Recycle Bin?`, target);
@@ -304,7 +346,7 @@ export const fsTools: AgentTool[] = [
     }, ['folder']),
     label: (a) => `organize ${str(a, 'folder')}${bool(a, 'dry_run', true) ? ' (plan)' : ''}`,
     run: async (args, ctx) => {
-      const folder = resolveSafe(str(args, 'folder'));
+      const folder = resolveWritable(str(args, 'folder'));
       const scheme = str(args, 'scheme', 'type') === 'month' ? 'month' : 'type';
       const dry = bool(args, 'dry_run', true);
       const moves: { from: string; bucket: string }[] = [];

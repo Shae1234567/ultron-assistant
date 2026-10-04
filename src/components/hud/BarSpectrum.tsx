@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getSpectrum, micActive } from '../../services/audio';
 import { isRenderActive } from '../../services/visibility';
+import { accentRgb, onThemeChange } from '../../services/theme';
 
 interface Props {
   bars?: number;
@@ -35,14 +36,15 @@ export function BarSpectrum({ bars = 34, height = 54, live = true, seed = 1, cla
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(h * dpr));
       const grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
-      grad.addColorStop(0, 'rgba(0,217,255,0.30)');
-      grad.addColorStop(0.65, 'rgba(0,217,255,0.85)');
+      grad.addColorStop(0, `rgba(${accentRgb()},0.30)`);
+      grad.addColorStop(0.65, `rgba(${accentRgb()},0.85)`);
       grad.addColorStop(1, 'rgba(234,247,255,0.98)');
       barGradient = grad;
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    const offTheme = onThemeChange(resize);
 
     const draw = (t: number) => {
       if (!isRenderActive()) {
@@ -90,7 +92,7 @@ export function BarSpectrum({ bars = 34, height = 54, live = true, seed = 1, cla
     };
 
     raf.current = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf.current); ro.disconnect(); };
+    return () => { cancelAnimationFrame(raf.current); ro.disconnect(); offTheme(); };
   }, [bars, live, seed]);
 
   return <canvas ref={ref} className={className} style={{ width: '100%', height, display: 'block' }} />;

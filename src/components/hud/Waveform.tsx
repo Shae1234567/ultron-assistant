@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { getWaveform, micActive } from '../../services/audio';
 import { isRenderActive } from '../../services/visibility';
+import { accentRgb } from '../../services/theme';
 
 interface Props {
   height?: number;
@@ -11,7 +12,7 @@ interface Props {
 }
 
 /** Oscilloscope trace - real mic samples when listening, breathing sine when idle. */
-export function Waveform({ height = 58, live = true, amplitude = 1, color = '#00d9ff', className }: Props) {
+export function Waveform({ height = 58, live = true, amplitude = 1, color, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const raf = useRef(0);
 
@@ -45,7 +46,7 @@ export function Waveform({ height = 58, live = true, amplitude = 1, color = '#00
       ctx.clearRect(0, 0, w, h);
 
       // centre line
-      ctx.strokeStyle = 'rgba(0,217,255,0.16)';
+      ctx.strokeStyle = `rgba(${accentRgb()},0.16)`;
       ctx.lineWidth = 1 * dpr;
       ctx.beginPath();
       ctx.moveTo(0, mid);
@@ -75,9 +76,10 @@ export function Waveform({ height = 58, live = true, amplitude = 1, color = '#00
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = color;
+      const line = color ?? `rgb(${accentRgb()})`;
+      ctx.strokeStyle = line;
       ctx.lineWidth = 1.6 * dpr;
-      ctx.shadowColor = color;
+      ctx.shadowColor = line;
       ctx.shadowBlur = 9 * dpr;
       ctx.stroke();
       ctx.shadowBlur = 0;

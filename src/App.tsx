@@ -22,6 +22,7 @@ import { ttsSupported } from './services/speech';
 import { restoreWakeWord } from './services/wakeWordControl';
 import { handleReminder, initProactiveGreeting, scheduleProactiveCheckIn } from './services/proactive';
 import { playAlert } from './services/sfx';
+import { applyTheme } from './services/theme';
 
 const CAPTION: Record<CoreState, { text: string; hint: string; color: string }> = {
   idle:      { text: 'STANDBY',   hint: 'HOLD [SPACE] TO SPEAK', color: 'var(--cyan)' },
@@ -36,6 +37,11 @@ export function App() {
   const overlay = useStore((s) => s.overlay);
   const setOverlay = useStore((s) => s.setOverlay);
   const phaseLabel = useStore((s) => s.team.phaseLabel);
+  const theme = useStore((s) => s.settings?.theme);
+  const assistantName = useStore((s) => s.settings?.persona?.name);
+
+  // The operator's colours (Settings -> Personalize), re-applied whenever they are saved.
+  useEffect(() => { applyTheme(theme, assistantName); }, [theme, assistantName]);
   const announced = useRef(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [clipboardText, setClipboardText] = useState<string | null>(null);

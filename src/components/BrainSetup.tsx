@@ -100,7 +100,7 @@ export function BrainSetup({ onClose }: { onClose: () => void }) {
           const active = settings?.ollama.model === r.model;
           const isChat = r.model !== 'nomic-embed-text';
           return (
-            <div key={r.model} style={{ padding: '8px 0', borderBottom: '1px solid rgba(0,217,255,0.08)' }}>
+            <div key={r.model} style={{ padding: '8px 0', borderBottom: '1px solid rgba(var(--accent-rgb), 0.08)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span className="mono" style={{ color: 'var(--white)', fontSize: 12 }}>{r.model}</span>
                 <span className="mono" style={{ color: 'var(--dim)', fontSize: 10 }}>{r.size}</span>

@@ -24,7 +24,7 @@ const APP_STARTED = Date.now();
 
 function Row({ label, value, tone }: { label: string; value: string; tone?: 'good' | 'bad' }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, padding: '5px 14px', borderBottom: '1px solid rgba(0,217,255,0.07)' }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, padding: '5px 14px', borderBottom: '1px solid rgba(var(--accent-rgb), 0.07)' }}>
       <span className="label-xs" style={{ minWidth: 78 }}>{label}</span>
       <span className="mono" style={{ fontSize: 11, wordBreak: 'break-all', color: tone === 'good' ? 'var(--green)' : tone === 'bad' ? 'var(--red)' : 'var(--white)' }}>
         {value}

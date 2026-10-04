@@ -2,7 +2,7 @@
   "name": "ultron",
   "productName": "Ultron",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A desktop AI command center: an animated HUD, a team of seven AI agents, long-term memory in an Obsidian vault, and your apps through Composio. Bring your own AI: Gemini, OpenAI-compatible, Anthropic or a local model.",
   "main": "dist-electron/main.js",
   "scripts": {

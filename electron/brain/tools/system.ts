@@ -1,5 +1,6 @@
 import { shell } from 'electron';
 import * as systemControl from '../../systemControl';
+import * as launcher from '../../appLauncher';
 import * as spotify from '../../spotifyLocal';
 import * as windowSwitch from '../../windowSwitch';
 import { takeScreenshotAndSave } from '../../screenshot';
@@ -19,10 +20,10 @@ export const systemTools: AgentTool[] = [
   {
     name: 'open_app',
     owner: 'hephaestus',
-    description: 'Launch an application on the operator\'s PC by name (e.g. "notepad", "spotify", "chrome", "calc", "discord").',
-    parameters: obj({ name: S('App name or full path') }, ['name']),
-    label: (a) => `launch ${str(a, 'name')}`,
-    run: async (args) => systemControl.openApp(str(args, 'name')),
+    description: 'Open an app or game installed on the operator\'s PC by name, the way Start finds it (e.g. "chrome", "discord", "steam", "spotify", "chatgpt", "minecraft", "word", "settings", or a Steam game\'s name). Web apps with no desktop app (youtube, gmail, netflix...) open in the browser. If nothing matches, it returns close names to try.',
+    parameters: obj({ name: S('App or game name, or a full path') }, ['name']),
+    label: (a) => `open ${str(a, 'name')}`,
+    run: async (args) => launcher.launch(str(args, 'name')),
   },
   {
     name: 'open_url',

@@ -34,6 +34,8 @@ const DEFAULT_SETTINGS: Settings = {
   research: { depth: 'standard' },
   limits: { maxCalls: 60, maxTokens: 600_000, minutes: 10 },
   addons: { hindsight: true, askBrowserAgent: false },
+  persona: { name: 'Ultron', style: 'ultron', custom: '' },
+  theme: { preset: 'cyan', primary: '#00d9ff', secondary: '#4fc3f7' },
   folders: [],
 };
 
