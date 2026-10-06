@@ -1,21 +1,50 @@
-<p align="center"><img src="public/ultron-logo-512.png" width="160" alt="Ultron logo"></p>
+<p align="center"><img src="public/ultron-logo-512.png" width="140" alt="Ultron logo"></p>
 
-# ULTRON
+<h1 align="center">ULTRON</h1>
 
-**A desktop AI command center for Windows.** An animated HUD you talk to, with a team of seven AI agents behind it. They work in parallel: they browse the web, research, work with your files (asking first), open your apps and games, run your connected apps, and remember what matters.
+<p align="center">
+  <b>A desktop AI command center for Windows.</b><br>
+  An animated HUD you talk to, with a team of seven AI agents working behind it.
+</p>
 
-You bring the AI. Ultron runs on your choice of:
-
-- **Google Gemini:** a free key, and the easiest start.
-- **Claude (Anthropic).**
-- **An OpenAI-compatible service:** OpenAI, OpenRouter, Groq, DeepSeek, or LM Studio on your own PC.
-- **A local model through Ollama:** free and private.
-
-You choose which apps it may use, and you can make it yours: **rename it, pick its personality, and choose its colours.**
-
-> Windows 10 or 11 (64-bit). Some features (PC control, Spotify control, secure key storage) are Windows-only.
+<p align="center">
+  <a href="https://github.com/Shae1234567/ultron-assistant/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Shae1234567/ultron-assistant?style=flat-square&color=00d9ff"></a>
+  <a href="https://github.com/Shae1234567/ultron-assistant/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Shae1234567/ultron-assistant/total?style=flat-square&color=00d9ff"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/Shae1234567/ultron-assistant?style=flat-square&color=00d9ff"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-00d9ff?style=flat-square">
+</p>
 
 ![Ultron's main screen](docs/images/main-screen.png)
+
+<p align="center"><a href="#install-it-on-a-new-computer-quick-version"><b>Download &amp; install</b></a> · <a href="docs/GETTING-STARTED.md">Getting started</a> · <a href="#what-it-does">What it does</a> · <a href="docs/">All the docs</a></p>
+
+---
+
+## Why not just use ChatGPT?
+
+Because a chat window can't touch your computer or remember you properly. Ultron can:
+
+|  | A chat website | Ultron |
+|---|---|---|
+| **Your files** | You paste things in | Finds, reads, organizes and edits them on your PC - asking first |
+| **Your apps** | Can't reach them | Reads your email, your school deadlines, your Drive, your Discord server |
+| **Memory** | Forgets, or keeps it on their server | Plain Markdown notes in a folder you own, that you can read and edit |
+| **Cost** | A monthly subscription | Free - you bring your own API key, including free ones |
+| **Your PC** | No | Opens apps and games, controls Spotify, tidies folders |
+| **Privacy** | Their servers | Runs on your machine; with a local model your conversation never leaves it |
+
+It is not a ChatGPT replacement for writing essays. It's for the things a chat window structurally cannot do.
+
+**You bring the AI.** Ultron runs on your choice of **Google Gemini** (free key, easiest start), **Claude**, any **OpenAI-compatible service** (OpenAI, OpenRouter, Groq, DeepSeek, LM Studio), or a **local model through Ollama** - free and fully private.
+
+**And you can make it yours:** rename it, choose how it talks, and pick its colours.
+
+<p align="center">
+  <img src="docs/images/theme-crimson.png" width="48%" alt="Ultron renamed to Jarvis in a crimson theme">
+  <img src="docs/images/settings-personalize.png" width="48%" alt="The Personalize settings">
+</p>
+
+> Windows 10 or 11 (64-bit). Some features (PC control, Spotify control, secure key storage) are Windows-only.
 
 ---
 
